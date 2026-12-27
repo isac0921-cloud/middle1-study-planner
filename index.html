@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4E7A66" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="스터디노트" />
+  <title>중1 스터디 다이어리</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="notebook-frame">
+      <!-- Left Diary Index Sidebar (Tablet Landscape / Desktop) -->
+      <aside class="sidebar" aria-label="다이어리 메뉴">
+        <div>
+          <div class="brand-box">
+            <span class="brand-badge">📓 MIDDLE 1 DIARY</span>
+            <h1 class="brand-title">스터디 다이어리</h1>
+            <p class="brand-sub">나의 목표·진도·시간표 노트</p>
+          </div>
+
+          <nav class="nav-list" role="tablist">
+            <button class="nav-item active" data-tab="today" role="tab" aria-selected="true">
+              <span class="nav-icon">✏️</span>
+              <span>오늘의 계획</span>
+            </button>
+            <button class="nav-item" data-tab="goals" role="tab" aria-selected="false">
+              <span class="nav-icon">🎯</span>
+              <span>과목별 목표·진도</span>
+            </button>
+            <button class="nav-item" data-tab="timetable" role="tab" aria-selected="false">
+              <span class="nav-icon">🗓️</span>
+              <span>학교 시간표</span>
+            </button>
+            <button class="nav-item" data-tab="exams" role="tab" aria-selected="false">
+              <span class="nav-icon">🏆</span>
+              <span>시험 D-Day · 기록</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-dday-card" id="sidebarDDayCard" title="시험 D-Day 관리로 이동">
+            <div class="sidebar-dday-label">
+              <span>📌 대표 시험</span>
+              <span>관리 →</span>
+            </div>
+            <div class="sidebar-dday-title" id="sidebarDDayTitle">시험을 등록해 보세요</div>
+            <div class="sidebar-dday-count" id="sidebarDDayCount">D-?</div>
+            <div class="sidebar-dday-date" id="sidebarDDayDate">날짜 미지정</div>
+          </button>
+
+          <div class="sidebar-streak">
+            <span>🔥 연속 공부</span>
+            <strong id="sidebarStreakText">0일째</strong>
+          </div>
+
+          <div class="sidebar-tools">
+            <button class="btn-ghost-sm" id="btnOpenBackup" title="백업 및 설정">⚙️ 백업·설정</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Notebook Area -->
+      <div class="main-area">
+        <!-- Top Header -->
+        <header class="top-header">
+          <div class="date-nav-group">
+            <button class="date-arrow-btn" id="btnPrevDate" aria-label="이전 날짜">◀</button>
+            <h2 class="header-date-title">
+              <span id="headerDateText">2026년 12월 27일 (일)</span>
+              <span class="today-pill" id="headerTodayPill">오늘</span>
+            </h2>
+            <button class="date-arrow-btn" id="btnNextDate" aria-label="다음 날짜">▶</button>
+            <button class="btn-today-jump" id="btnJumpToday" style="display:none;">오늘로</button>
+          </div>
+
+          <div class="header-right">
+            <button class="dday-header-chip" id="headerDDayChip" title="시험 D-Day 관리">
+              <span id="headerDDayName">중간고사</span>
+              <span class="dday-num" id="headerDDayNum">D-28</span>
+            </button>
+            <button class="btn-icon-sm" id="btnMobileBackup" title="백업 및 설정">⚙️</button>
+          </div>
+        </header>
+
+        <!-- Page Body -->
+        <main class="page-body">
+          <!-- ==================== TAB 1: 오늘의 계획 ==================== -->
+          <section id="tab-today" class="tab-panel active">
+            <div class="spread-grid">
+              <!-- Left Page: Today's Checklist -->
+              <div class="note-card">
+                <div class="note-card-header">
+                  <h3 class="note-card-title">
+                    <span>📝</span>
+                    <span class="highlight-underline">오늘 할 공부</span>
+                  </h3>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn-secondary" id="btnAutoPullGoals">✨ 목표 분량 불러오기</button>
+                    <button class="btn-icon-sm" id="btnPostponeUndone" title="미완료 항목 내일로 옮기기">내일로 미루기 ⏭️</button>
+                  </div>
+                </div>
+
+                <!-- Daily Progress -->
+                <div class="daily-progress-box">
+                  <div class="daily-progress-top">
+                    <span class="daily-progress-msg" id="dailyProgressMsg">오늘의 첫 계획을 시작해 볼까요?</span>
+                    <span class="daily-progress-pct" id="dailyProgressPct">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="dailyProgressFill" style="width:0%"></div>
+                  </div>
+                </div>
+
+                <!-- Quick Add Task -->
+                <form class="quick-add-form" id="quickAddTaskForm">
+                  <select class="select-field" id="quickTaskSubject" aria-label="과목 선택"></select>
+                  <input
+                    type="text"
+                    class="input-field"
+                    id="quickTaskTitle"
+                    placeholder="오늘 할 공부를 적어보세요 (예: 영어 3과 본문 읽기)"
+                    autocomplete="off"
+                    required
+                  />
+                  <button type="submit" class="btn-primary">+ 추가</button>
+                </form>
+
+                <!-- Subject Filter -->
+                <div class="filter-chips" id="todaySubjectFilters"></div>
+
+                <!-- Task List -->
+                <div class="task-list" id="todayTaskList"></div>
+              </div>
+
+              <!-- Right Page: Timer + Mini Timetable + Mood Reflection -->
+              <div class="stack-col">
+                <!-- Focus Timer -->
+                <div class="note-card">
+                  <div class="note-card-header">
+                    <h3 class="note-card-title"><span>⏱️</span> 집중 타이머</h3>
+                    <span class="amount-badge" id="timerModeBadge">뽀모도로 25분</span>
+                  </div>
+                  <div class="timer-card-body">
+                    <div class="timer-modes" id="timerModes">
+                      <button class="timer-mode-btn active" data-mode="pomo25">25분 집중</button>
+                      <button class="timer-mode-btn" data-mode="class45">45분 수업</button>
+                      <button class="timer-mode-btn" data-mode="break10">10분 휴식</button>
+                      <button class="timer-mode-btn" data-mode="stopwatch">스톱워치</button>
+                    </div>
+
+                    <div class="timer-ring-wrap">
+                      <svg class="timer-ring-svg" viewBox="0 0 180 180">
+                        <circle class="timer-ring-bg" cx="90" cy="90" r="78"></circle>
+                        <circle class="timer-ring-progress" id="timerRingProgress" cx="90" cy="90" r="78"></circle>
+                      </svg>
+                      <div class="timer-center-text">
+                        <div class="timer-digits" id="timerDigits">25:00</div>
+                        <div class="timer-status-label" id="timerStatusLabel">준비 완료</div>
+                      </div>
+                    </div>
+
+                    <div class="timer-subject-row">
+                      <label for="timerSubjectSelect" style="font-size:12.5px; font-weight:700; color:var(--ink-secondary); white-space:nowrap;">공부 과목</label>
+                      <select class="select-field" id="timerSubjectSelect"></select>
+                    </div>
+
+                    <div class="timer-controls">
+                      <button class="btn-primary" id="btnTimerToggle">▶ 시작</button>
+                      <button class="btn-secondary" id="btnTimerSave" title="지금까지 공부한 시간을 기록">💾 기록</button>
+                      <button class="btn-icon-sm" id="btnTimerReset" style="flex:0 0 46px; min-height:42px;" title="초기화">↺</button>
+                    </div>
+
+                    <div class="today-study-total">
+                      <span>오늘 누적 집중 시간</span>
+                      <strong id="todayStudyMinutesText">0분</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Today's Timetable Preview -->
+                <div class="note-card">
+                  <div class="note-card-header">
+                    <h3 class="note-card-title">
+                      <span>🎒</span>
+                      <span id="miniTimetableTitle">오늘의 학교 시간표</span>
+                    </h3>
+                    <button class="btn-icon-sm" id="btnGoTimetable">전체 보기 →</button>
+                  </div>
+                  <div class="mini-timetable-list" id="miniTimetableList"></div>
+                </div>
+
+                <!-- Daily Mood & Reflection -->
+                <div class="note-card">
+                  <div class="note-card-header">
+                    <h3 class="note-card-title"><span>🌿</span> 오늘의 기분 & 한 줄 노트</h3>
+                  </div>
+                  <div class="mood-row" id="moodRow"></div>
+                  <textarea
+                    class="textarea-field"
+                    id="dailyReflectionInput"
+                    placeholder="오늘 잘한 점, 어려웠던 문제, 내일 다짐을 자유롭게 적어보세요..."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: 과목별 목표 & 진도 ==================== -->
+          <section id="tab-goals" class="tab-panel">
+            <div class="section-toolbar">
+              <div>
+                <h3 class="note-card-title" style="font-size:21px;">
+                  <span>🎯</span> <span class="highlight-underline">과목별 목표 & 진도 관리</span>
+                </h3>
+                <p style="margin:4px 0 0; font-size:13px; color:var(--ink-muted);">
+                  전체 분량과 마감일을 입력하면 하루 권장 분량을 자동으로 계산해 줘요.
+                </p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-secondary" id="btnOpenSubjectModal">🎨 과목 추가·관리</button>
+                <button class="btn-primary" id="btnOpenNewGoal">+ 새 목표 등록</button>
+              </div>
+            </div>
+
+            <div class="filter-chips" id="goalsSubjectFilters"></div>
+            <div class="goals-grid" id="goalsGrid"></div>
+          </section>
+
+          <!-- ==================== TAB 3: 학교 시간표 ==================== -->
+          <section id="tab-timetable" class="tab-panel">
+            <div class="section-toolbar">
+              <div>
+                <h3 class="note-card-title" style="font-size:21px;">
+                  <span>🗓️</span> <span class="highlight-underline">우리 반 학교 시간표</span>
+                </h3>
+                <p style="margin:4px 0 0; font-size:13px; color:var(--ink-muted);">
+                  각 칸을 눌러 과목, 교실, 준비물 메모를 편하게 수정할 수 있어요.
+                </p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-secondary" id="btnTogglePeriod8">방과후/8교시 표시</button>
+                <button class="btn-secondary" id="btnFillSampleTimetable">중1 예시 채우기</button>
+                <button class="btn-icon-sm btn-danger-text" id="btnClearTimetable">비우기</button>
+              </div>
+            </div>
+
+            <div class="timetable-wrapper">
+              <table class="timetable-table" id="timetableTable"></table>
+            </div>
+
+            <div class="note-card school-memo-card">
+              <div class="note-card-header">
+                <h3 class="note-card-title"><span>📌</span> 학교 준비물 · 공지 메모장</h3>
+                <span style="font-size:12px; color:var(--ink-muted);">자동 저장됨</span>
+              </div>
+              <textarea
+                class="textarea-field"
+                id="schoolMemoInput"
+                placeholder="가정통신문, 수행평가 공지, 매주 챙길 준비물을 적어두세요..."
+              ></textarea>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 4: 시험 D-Day & 주간 기록 ==================== -->
+          <section id="tab-exams" class="tab-panel">
+            <!-- Exams D-Day -->
+            <div class="section-toolbar">
+              <div>
+                <h3 class="note-card-title" style="font-size:21px;">
+                  <span>⏰</span> <span class="highlight-underline">시험 · 수행평가 D-Day</span>
+                </h3>
+                <p style="margin:4px 0 0; font-size:13px; color:var(--ink-muted);">
+                  📌 고정한 시험이 상단 다이어리 헤더에 카운트다운으로 표시돼요.
+                </p>
+              </div>
+              <button class="btn-coral" id="btnOpenNewExam">+ 시험 D-Day 추가</button>
+            </div>
+
+            <div class="dday-grid" id="examsGrid"></div>
+
+            <!-- Weekly Stamp Calendar & Stats -->
+            <div class="spread-grid">
+              <div class="note-card">
+                <div class="note-card-header">
+                  <h3 class="note-card-title"><span>🌟</span> 이번 주 공부 도장판</h3>
+                  <span style="font-size:12px; color:var(--ink-muted);">날짜를 누르면 그날 계획으로 이동</span>
+                </div>
+                <div class="weekly-stamps-grid" id="weeklyStampsGrid"></div>
+                <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink-muted); padding-top:4px;">
+                  <span>🌟 100% 완주</span>
+                  <span>🍀 60% 이상</span>
+                  <span>✏️ 시작함</span>
+                  <span>· 기록 없음</span>
+                </div>
+              </div>
+
+              <div class="note-card">
+                <div class="note-card-header">
+                  <h3 class="note-card-title"><span>📊</span> 이번 주 과목별 집중 시간</h3>
+                  <strong id="weeklyTotalMinutesBadge" style="font-size:13px; color:var(--sage-dark);">총 0분</strong>
+                </div>
+                <div class="stats-bars" id="weeklySubjectBars"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / Tablet Portrait Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="하단 탭 메뉴">
+    <button class="mobile-nav-btn active" data-tab="today">
+      <span class="nav-icon">✏️</span>
+      <span>오늘</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="goals">
+      <span class="nav-icon">🎯</span>
+      <span>과목·진도</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="timetable">
+      <span class="nav-icon">🗓️</span>
+      <span>시간표</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="exams">
+      <span class="nav-icon">🏆</span>
+      <span>D-Day·기록</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Goal Modal -->
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goalModalTitle">새 목표 등록</h3>
+        <button class="modal-close" data-close-modal="goalModal">×</button>
+      </div>
+      <form id="goalForm">
+        <input type="hidden" id="goalIdInput" />
+        <div class="form-group">
+          <label class="form-label" for="goalSubjectInput">과목</label>
+          <select class="select-field" id="goalSubjectInput" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalTitleInput">목표 / 교재 이름</label>
+          <input type="text" class="input-field" id="goalTitleInput" placeholder="예: 수학 개념원리 1-1 끝내기" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="goalTotalInput">전체 분량</label>
+            <input type="number" class="input-field" id="goalTotalInput" min="1" value="100" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalUnitInput">단위</label>
+            <select class="select-field" id="goalUnitInput">
+              <option value="쪽">쪽 (페이지)</option>
+              <option value="강">강 (강의)</option>
+              <option value="단원">단원</option>
+              <option value="문제">문제</option>
+              <option value="일차">일차 (Day)</option>
+              <option value="지문">지문</option>
+              <option value="회">회</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="goalCurrentInput">현재까지 한 분량</label>
+            <input type="number" class="input-field" id="goalCurrentInput" min="0" value="0" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goalTargetDateInput">목표 마감일</label>
+            <input type="date" class="input-field" id="goalTargetDateInput" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="goalNoteInput">메모 (선택)</label>
+          <input type="text" class="input-field" id="goalNoteInput" placeholder="예: 틀린 문제는 형광펜 체크" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="goalModal">취소</button>
+          <button type="submit" class="btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subject Management Modal -->
+  <div class="modal-backdrop" id="subjectModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">과목 추가 · 관리</h3>
+        <button class="modal-close" data-close-modal="subjectModal">×</button>
+      </div>
+      <form id="subjectForm" style="margin-bottom:18px;">
+        <div class="form-group">
+          <label class="form-label" for="newSubjectName">새 과목 이름</label>
+          <input type="text" class="input-field" id="newSubjectName" placeholder="예: 한문, 정보, 중국어, 학원 수학" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">과목 색상</label>
+          <div class="color-swatches" id="subjectColorSwatches"></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">+ 과목 추가</button>
+      </form>
+      <div class="form-label">등록된 과목 목록</div>
+      <div id="subjectManageList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Timetable Cell Modal -->
+  <div class="modal-backdrop" id="timetableModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="timetableModalTitle">월요일 1교시</h3>
+        <button class="modal-close" data-close-modal="timetableModal">×</button>
+      </div>
+      <form id="timetableForm">
+        <input type="hidden" id="ttCellKeyInput" />
+        <div class="form-group">
+          <label class="form-label" for="ttSubjectSelect">수업 과목</label>
+          <select class="select-field" id="ttSubjectSelect"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ttRoomInput">교실 / 장소 (선택)</label>
+          <input type="text" class="input-field" id="ttRoomInput" placeholder="예: 1-3반, 과학실, 운동장" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ttMemoInput">준비물 / 메모 (선택)</label>
+          <input type="text" class="input-field" id="ttMemoInput" placeholder="예: 체육복, 단어시험, 리코더" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-icon-sm btn-danger-text" id="btnClearSingleCell" style="margin-right:auto;">이 칸 비우기</button>
+          <button type="button" class="btn-secondary" data-close-modal="timetableModal">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Exam D-Day Modal -->
+  <div class="modal-backdrop" id="examModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="examModalTitle">시험 D-Day 추가</h3>
+        <button class="modal-close" data-close-modal="examModal">×</button>
+      </div>
+      <form id="examForm">
+        <input type="hidden" id="examIdInput" />
+        <div class="form-group">
+          <label class="form-label" for="examTitleInput">시험 / 일정 이름</label>
+          <input type="text" class="input-field" id="examTitleInput" placeholder="예: 1학기 중간고사, 과학 수행평가" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examDateInput">시험 날짜</label>
+          <input type="date" class="input-field" id="examDateInput" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examMemoInput">목표 점수 · 시험 범위 메모</label>
+          <textarea class="textarea-field" id="examMemoInput" placeholder="예: 수학 90점 목표! 1~2단원 오답노트 복습"></textarea>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="examPinnedInput" style="width:20px; height:20px;" />
+          <label for="examPinnedInput" style="font-size:13.5px; font-weight:600; cursor:pointer;">상단 헤더에 대표 D-Day로 고정하기</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="examModal">취소</button>
+          <button type="submit" class="btn-coral">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup & Settings Modal -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 데이터 백업 및 설정</h3>
+        <button class="modal-close" data-close-modal="backupModal">×</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--ink-secondary); margin-top:0;">
+        모든 기록은 이 태블릿 브라우저에 자동 저장됩니다. 안전하게 보관하려면 파일로 백업해 두세요.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+        <button class="btn-primary" id="btnExportJson">📥 백업 파일 저장 (JSON)</button>
+        <label class="btn-secondary" style="cursor:pointer;">
+          📤 백업 파일 불러오기
+          <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+        </label>
+        <hr style="border:none; border-top:1px dashed var(--line-paper); margin:6px 0;" />
+        <button class="btn-secondary" id="btnResetSample">🔄 중1 샘플 데이터로 되돌리기</button>
+        <button class="btn-icon-sm btn-danger-text" id="btnClearAllData" style="min-height:42px;">🗑️ 모든 기록 비우고 새로 시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
